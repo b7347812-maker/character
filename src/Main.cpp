@@ -1,4 +1,3 @@
-#include <shlobj.h>
 #include <fstream>
 #include "MainMenu.h"
 #include "CrawlerPlayer.h"
@@ -8,7 +7,9 @@
 #include "MenuExterns.h"
 #include "GameExterns.h"
 
+#if defined(_WIN32)
 HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+#endif
 Inventory LocalInventory;
 bool NoStartUp = false;
 bool FullstaTs = false;
@@ -16,7 +17,11 @@ bool devMode = false;
 
 int main(int argc, char* argv[])
 {
+#if defined(_WIN32)
         system("cls");
+#elif defined(__linux__)
+        system("clear");
+#endif
         for (int i = 1; i < argc; ++i)
         {
                 if (strcmp(argv[1], "-NoStartUp") == 0) 
@@ -27,10 +32,15 @@ int main(int argc, char* argv[])
                 {
                         FullstaTs = true;
                 }
-                if (strcmp(argv[1], "-dev") == 0) //Should I add this to readme.txt?
+                if (strcmp(argv[1], "-dev") == 0)
                 {
                         NoStartUp = true;
                         devMode = true;
+                }
+                if (strcmp(argv[1], "-h") == 0)
+                {
+                    std::cout << "-NoStartUp : goes to main menu without start-up\n-FullStats : gives you 10 points on evrything\n-dev : dev mode\n-h : you're here X\n";
+                    std::_Exit(42069);
                 }
         }
         if(devMode == false)
@@ -52,16 +62,22 @@ int main(int argc, char* argv[])
                         }
                 }
         }
-        while (Gamerunnin == true)
+        int defendThree = 0;
+        while (Gamerunnin == true) // main main loop
         {
                 if (Defend == true)
                 {
+                    defendThree++;
+                    if (defendThree > 3)
+                    {
                         Crplayer.revertdefendfromEntity();
+                    }
                 }
-                CurrentEntity.checkHealthOfEntity();
+                Crplayer.levelUp();
                 Gamemenu_Large_Menu();
                 if (fight == true)
                 {
+                        CurrentEntity.checkHealthOfEntity();
                         CurrentEntity.AttackPlayer();
                 }
                 if (Crplayer.Health <= 0)
@@ -69,6 +85,10 @@ int main(int argc, char* argv[])
                         PlayerDead();
                 }
         }
+#if defined(_WIN32)
         system("cls");
+#elif defined(__linux__)
+        system("clear");
+#endif
         return 0;
 }
